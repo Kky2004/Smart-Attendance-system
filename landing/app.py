@@ -10,7 +10,7 @@ app = Flask(__name__)
 
 # Address of the deployed Streamlit app. Set SNAPCLASS_APP_URL when you deploy;
 # the default is a placeholder on a reserved domain that goes nowhere.
-APP_URL = os.environ.get("SNAPCLASS_APP_URL", "https://snapclass.example")
+APP_URL = os.environ.get("SNAPCLASS_APP_URL", "https://smart-attendance-systemgit.streamlit.app/")
 
 
 @app.route('/')
