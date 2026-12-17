@@ -32,6 +32,7 @@ from src.screens.teacher_auth_views import (  # noqa: E402
 )
 from src.screens.student_auth_views import student_sign_in_view  # noqa: E402
 from src.screens.teacher_subjects_views import subjects_view  # noqa: E402
+from src.screens.teacher_records_views import records_view  # noqa: E402
 from src.screens.teacher_attendance_views import (  # noqa: E402
     take_attendance_view, teacher_header, teacher_tabs,
 )
@@ -230,6 +231,16 @@ def fake_create_subject(code, name, section):
     return True
 
 
+FAKE_SESSIONS = [
+    {"ts_group": "2026-12-16T09:05:12", "subject": "Physics", "subject_code": "PHY11B", "present": 29, "total": 32},
+    {"ts_group": "2026-12-15T11:40:03", "subject": "Chemistry <lab> & theory", "subject_code": "CHM11B",
+     "present": 1, "total": 1},
+    {"ts_group": "2026-12-14T09:02:48", "subject": "Physics", "subject_code": "PHY11B", "present": 31, "total": 32},
+    {"ts_group": "2026-12-12T14:15:30", "subject": "=Formula test", "subject_code": "FX1", "present": 0, "total": 3},
+    {"ts_group": None, "subject": "Physics", "subject_code": "PHY11B", "present": 24, "total": 32},
+]
+
+
 def preview_teacher_dashboard():
     apply_styles()
     teacher_header("Ananya Roy", on_sign_out=lambda: st.toast("In the real app this signs you out."))
@@ -239,7 +250,8 @@ def preview_teacher_dashboard():
     elif tab == "manage_subjects":
         subjects_view(_preview_subject_list(), fake_create_subject)
     else:
-        state_box("Not redesigned yet", "Records comes next.")
+        no_records = st.session_state.get("_preview_records", "Five classes") == "None yet"
+        records_view([] if no_records else FAKE_SESSIONS)
     footer()
 
 
@@ -304,6 +316,7 @@ with st.sidebar:
         st.selectbox("Subjects", ["Two subjects", "None yet"], key="_preview_subjects")
         st.selectbox("Saving", ["Works", "Fails"], key="_preview_save_result",
                      help="Saving attendance and creating a subject.")
+        st.selectbox("Records", ["Five classes", "None yet"], key="_preview_records")
         st.caption("Take attendance")
         st.selectbox("Class result", list(CLASS_RESULTS), key="_preview_class_result")
         st.button("Add 3 sample photos", on_click=add_sample_photos)

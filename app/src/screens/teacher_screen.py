@@ -20,6 +20,7 @@ from src.database.config import supabase
 from src.screens.teacher_auth_views import teacher_sign_in_view, teacher_register_view
 from src.screens.teacher_attendance_views import take_attendance_view, teacher_header, teacher_tabs
 from src.screens.teacher_subjects_views import subjects_view
+from src.screens.teacher_records_views import records_view
 from src.ui.elements import state_box
 def teacher_screen():
 
@@ -185,53 +186,56 @@ def teacher_tab_manage_subjects():
     subjects_view(subjects, create_subject_for_teacher)
 
 
-def teacher_tab_attendance_records():
-    st.header('Attendance Records')
+def summarise_attendance(records):
+    """One row per class taken: same grouping as before the redesign.
 
-    teacher_id = st.session_state.teacher_data['teacher_id']
-
-    records = get_attendance_for_teacher(teacher_id)
-
+    Returns [{"ts_group", "subject", "subject_code", "present", "total"}], newest first.
+    """
     if not records:
-        return
-    
-    data = []
+        return []
 
+    data = []
     for r in records:
         ts = r.get('timestamp')
-
         data.append({
             "ts_group": ts.split(".")[0] if ts else None,
-            "Time": datetime.fromisoformat(ts).strftime("%Y-%m-%d %I:%M %p") if ts else "N'A",
             "Subject": r['subjects']['name'],
-            "Subject Code":r['subjects']['subject_code'],
+            "Subject Code": r['subjects']['subject_code'],
             "is_present": bool(r.get('is_present', False))
         })
 
-
     df = pd.DataFrame(data)
 
-
-
     summary = (
-        df.groupby(['ts_group', 'Time', 'Subject', 'Subject Code'])
+        df.groupby(['ts_group', 'Subject', 'Subject Code'])
         .agg(
-            Present_Count = ('is_present', 'sum'),
-            Total_Count =('is_present', 'count')
+            Present_Count=('is_present', 'sum'),
+            Total_Count=('is_present', 'count')
         ).reset_index()
-
+        .sort_values(by='ts_group', ascending=False)
     )
 
-    summary['Attendance Stats'] = (
-        "✅ " + summary['Present_Count'].astype(str) + " /"
-        + summary['Total_Count'].astype(str) + ' Students'
-    )
+    return [
+        {
+            "ts_group": row['ts_group'],
+            "subject": row['Subject'],
+            "subject_code": row['Subject Code'],
+            "present": int(row['Present_Count']),
+            "total": int(row['Total_Count']),
+        }
+        for _, row in summary.iterrows()
+    ]
 
-    display_df = ( summary.sort_values(by='ts_group' ,ascending=False)
-                  [['Time', 'Subject', 'Subject Code', 'Attendance Stats']]
-                  )
-    
-    st.dataframe(display_df, width='stretch', hide_index=True)
+
+def teacher_tab_attendance_records():
+    teacher_id = st.session_state.teacher_data['teacher_id']
+    try:
+        with st.spinner("Loading attendance records…"):
+            sessions = summarise_attendance(get_attendance_for_teacher(teacher_id))
+    except Exception:
+        state_box("Attendance records couldn’t be loaded", "Check your connection, then reload the page.")
+        return
+    records_view(sessions)
 
 
 def login_teacher(username, password):

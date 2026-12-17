@@ -68,7 +68,8 @@ def register_table(columns: list[str], rows: list[list[str]], stack_on_phone: bo
     head = "".join(f'<th scope="col">{esc(c)}</th>' for c in columns)
     body = "".join(
         "<tr>" + "".join(
-            f'<td data-label="{esc(columns[i])}">{cell}</td>' for i, cell in enumerate(row)
+            f'<td data-label="{esc(columns[i])}"><span class="sc-cell">{cell}</span></td>'
+            for i, cell in enumerate(row)
         ) + "</tr>"
         for row in rows
     )

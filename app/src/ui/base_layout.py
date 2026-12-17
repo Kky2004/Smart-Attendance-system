@@ -470,6 +470,12 @@ __ICON_CLASSES__
         border: 0;
     }
 
+    .sc-table--stack td .sc-cell {
+        text-align: right;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
     .sc-table--stack td::before {
         content: attr(data-label);
         color: var(--sc-muted);
