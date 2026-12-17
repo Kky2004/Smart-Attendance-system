@@ -147,6 +147,32 @@ __ICON_CLASSES__
     margin-bottom: 8px;
 }
 
+/* Dashboard top bar: brand left, teacher name and Sign out right */
+.st-key-sc_topbar {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--sc-border);
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+/* "12 of 15 present · Physics" above a register */
+.sc-summary {
+    font-size: 1.0625rem;
+    margin: 0 0 4px;
+}
+
+/* Class photos waiting to be checked */
+.st-key-sc_photos {
+    flex-wrap: wrap;
+}
+
+.st-key-sc_photos img {
+    border: 1px solid var(--sc-border);
+    border-radius: 6px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
 /* Muted helper text */
 .sc-muted {
     color: var(--sc-muted);

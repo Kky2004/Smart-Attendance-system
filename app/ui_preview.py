@@ -31,6 +31,9 @@ from src.screens.teacher_auth_views import (  # noqa: E402
     teacher_register_view, teacher_sign_in_view,
 )
 from src.screens.student_auth_views import student_sign_in_view  # noqa: E402
+from src.screens.teacher_attendance_views import (  # noqa: E402
+    take_attendance_view, teacher_header, teacher_tabs,
+)
 from src.ui.base_layout import apply_styles  # noqa: E402
 from src.ui.elements import (  # noqa: E402
     badge, esc, footer, page_intro, register_table, render, state_box,
@@ -149,6 +152,78 @@ def preview_student_sign_in():
                          on_signed_in=remember, camera=fake_camera)
 
 
+# ------------------------------------------------------ take attendance fakes
+FAKE_SUBJECTS = [
+    {"subject_id": 1, "name": "Physics", "subject_code": "PHY11B", "section": "11-B"},
+    # Escaping check for subject names.
+    {"subject_id": 2, "name": "Chemistry <lab> & theory", "subject_code": "CHM11B", "section": "11-B"},
+]
+CLASS_RESULTS = {
+    "Students found": None,
+    "No students in subject": "no_students",
+    "No voice samples": "no_voice_profiles",
+}
+
+
+def _fake_rows(voice=False):
+    rows = [
+        {"name": name, "student_id": i, "is_present": present,
+         "found_in": ("Voice" if voice else found) if present else ""}
+        for i, (name, found, present) in enumerate(FAKE_REGISTER, start=1)
+    ]
+    return rows, [{"student_id": r["student_id"], "is_present": r["is_present"]} for r in rows]
+
+
+def _class_error(voice):
+    error = CLASS_RESULTS[st.session_state.get("_preview_class_result", "Students found")]
+    if error == "no_voice_profiles" and not voice:
+        return None  # photos don't need voice samples
+    return error
+
+
+def fake_detect_photos(images, subject_id):
+    import time
+    time.sleep(1.5)
+    error = _class_error(voice=False)
+    return ([], [], error) if error else (*_fake_rows(), None)
+
+
+def fake_detect_voice(audio_bytes, subject_id):
+    import time
+    time.sleep(1.5)
+    error = _class_error(voice=True)
+    return ([], [], error) if error else (*_fake_rows(voice=True), None)
+
+
+def fake_save(logs):
+    import time
+    time.sleep(0.8)
+    return st.session_state.get("_preview_save_result", "Works") == "Works"
+
+
+def add_sample_photos():
+    from PIL import Image as _Image, ImageDraw
+    images = st.session_state.setdefault("attendance_images", [])
+    for shade in [(203, 216, 199), (222, 214, 196), (196, 209, 218)]:
+        img = _Image.new("RGB", (640, 480), shade)
+        ImageDraw.Draw(img).rectangle([40, 300, 600, 440], fill=(170, 182, 166))
+        images.append(img)
+
+
+def preview_take_attendance():
+    apply_styles()
+    teacher_header("Ananya Roy", on_sign_out=lambda: st.toast("In the real app this signs you out."))
+    tab = teacher_tabs()
+    if tab != "take_attendance":
+        state_box("Not redesigned yet", "Subjects and Records come next. Choose Take attendance.")
+        footer()
+        return
+    no_subjects = st.session_state.get("_preview_subjects", "Two subjects") == "None yet"
+    take_attendance_view([] if no_subjects else FAKE_SUBJECTS,
+                         fake_detect_photos, fake_detect_voice, fake_save)
+    footer()
+
+
 def preview_elements():
     apply_styles()
     page_intro("Shared elements", "Badges, the register table and states used on every screen.")
@@ -188,6 +263,7 @@ SCREENS = {
     "Role choice": home_screen,
     "Teacher sign in": preview_teacher_auth,
     "Student sign in": preview_student_sign_in,
+    "Teacher: take attendance": preview_take_attendance,
     "Shared elements": preview_elements,
 }
 
@@ -205,6 +281,11 @@ with st.sidebar:
         st.toggle("Pretend a photo was taken", key="_preview_photo_taken")
         st.selectbox("Camera result", list(CAMERA_RESULTS), key="_preview_camera_result")
         st.selectbox("Create profile result", list(PROFILE_RESULTS), key="_preview_profile_result")
+    if choice == "Teacher: take attendance":
+        st.selectbox("Subjects", ["Two subjects", "None yet"], key="_preview_subjects")
+        st.selectbox("Class result", list(CLASS_RESULTS), key="_preview_class_result")
+        st.selectbox("Saving", ["Works", "Fails"], key="_preview_save_result")
+        st.button("Add 3 sample photos", on_click=add_sample_photos)
 
 render(
     '<div class="sc-preview-banner" role="note"><p><strong>Preview with fake data. Nothing is saved.</strong> '
