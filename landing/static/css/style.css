@@ -517,6 +517,31 @@ a {
     font-weight: 600;
 }
 
+/* App screenshots under each role */
+.shot {
+    margin: 24px 0 0;
+    max-width: 42rem;
+}
+
+.shot--narrow {
+    max-width: 30rem;
+}
+
+.shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+}
+
+.shot figcaption {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
 /* Facts list */
 .facts {
     margin-top: 32px;

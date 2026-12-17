@@ -354,6 +354,51 @@ SCREENS = {
     "Shared elements": preview_elements,
 }
 
+# ----------------------------------------------------------- screenshot mode
+# ?shot=teacher-review or ?shot=student-dashboard renders one screen with clean
+# example data, no banner and no sidebar, for the landing page screenshots.
+SHOT_CLASS = [  # same example pupils as the landing page register, plus a few more
+    ("Aarav Mehta", "Photo 1", True), ("Bela Fernandes", "Photo 1, 2", True),
+    ("Chen Wei", "", False), ("Dana Okafor", "Photo 2", True), ("Farah Khan", "Photo 1", True),
+    ("Ishaan Rao", "Photo 2", True), ("Meera Iyer", "Photo 1, 2", True), ("Rohan Das", "", False),
+]
+SHOT_SUBJECTS = [{"subject_id": 1, "name": "Physics", "subject_code": "PHY11B", "section": "11-B",
+                  "total_students": 8, "total_classes": 14}]
+
+
+def shot_teacher_review():
+    from src.screens.teacher_attendance_views import review_dialog
+    teacher_header("Ananya Roy", on_sign_out=lambda: None)
+    teacher_tabs()
+    take_attendance_view(SHOT_SUBJECTS, fake_detect_photos, fake_detect_voice, fake_save)
+    rows = [{"name": n, "student_id": i, "found_in": f, "is_present": p}
+            for i, (n, f, p) in enumerate(SHOT_CLASS, start=1)]
+    review_dialog("Physics · PHY11B", rows, [], fake_save)
+
+
+def shot_student_dashboard():
+    subjects = [
+        {"subject_id": 1, "name": "Physics", "subject_code": "PHY11B", "section": "11-B",
+         "attended": 12, "total": 14, "history": FAKE_STUDENT_SUBJECTS[0]["history"]},
+        {"subject_id": 2, "name": "Chemistry", "subject_code": "CHM11B", "section": "11-B",
+         "attended": 9, "total": 10, "history": [("2026-12-15T11:40:03", True)]},
+        {"subject_id": 3, "name": "English", "subject_code": "ENG11B", "section": "11-B",
+         "attended": 0, "total": 0, "history": []},
+    ]
+    student_dashboard_view("Bela Fernandes", subjects, False, fake_lookup, fake_join, fake_leave,
+                           on_sign_out=lambda: None)
+
+
+SHOTS = {"teacher-review": shot_teacher_review, "student-dashboard": shot_student_dashboard}
+shot = st.query_params.get("shot")
+if shot in SHOTS:
+    st.set_page_config(page_title="SnapClass", page_icon=":material/fact_check:",
+                       initial_sidebar_state="collapsed")
+    apply_styles()
+    st.html("<style>[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl']{display:none!important}</style>")
+    SHOTS[shot]()
+    st.stop()
+
 st.set_page_config(page_title="SnapClass UI preview", page_icon=":material/fact_check:")
 st.session_state["_sc_preview"] = True  # keeps the sidebar toggle visible on phones
 

@@ -138,23 +138,35 @@
 
                 <div class="role" id="teachers">
                     <h3 class="role__title">For teachers</h3>
-                    <ol class="steps steps--numbered">
-                        <li>Create an account with a username and password.</li>
-                        <li>Add a subject with its code and section, for example PHY11, section B.</li>
-                        <li>Share the subject’s join link or QR code with your class.</li>
-                        <li>Take attendance by photo or by voice, and check it before saving.</li>
-                        <li>Open Records to see each saved class and how many students were present.</li>
-                    </ol>
+                    <div class="role__body">
+                        <ol class="steps steps--numbered">
+                            <li>Create an account with a username and password.</li>
+                            <li>Add a subject with its code and section, for example PHY11, section B.</li>
+                            <li>Share the subject’s join link or QR code with your class.</li>
+                            <li>Take attendance by photo or by voice, and check it before saving.</li>
+                            <li>Open Records to see each saved class and how many students were present.</li>
+                        </ol>
+                        <figure class="shot">
+                            <img src="{{ url_for('static', filename='img/screens/teacher-review.webp') }}" width="1200" height="919" loading="lazy" alt="The Check the register dialog: 6 of 8 present in Physics PHY11B, a table of eight students with Present or Absent badges and the photo each was found in, and buttons to discard or save attendance.">
+                            <figcaption>Checking the register before saving. Example class, not real students.</figcaption>
+                        </figure>
+                    </div>
                 </div>
 
                 <div class="role" id="students">
                     <h3 class="role__title">For students</h3>
-                    <ol class="steps steps--numbered">
-                        <li>Sign in by looking at the camera. The first time, type your name to create a profile.</li>
-                        <li>If you like, record a short phrase so you can also be marked by voice.</li>
-                        <li>Join a subject with the link, QR code or class code from your teacher.</li>
-                        <li>See how many classes you attended in each subject.</li>
-                    </ol>
+                    <div class="role__body">
+                        <ol class="steps steps--numbered">
+                            <li>Sign in by looking at the camera. The first time, type your name to create a profile.</li>
+                            <li>If you like, record a short phrase so you can also be marked by voice.</li>
+                            <li>Join a subject with the link, QR code or class code from your teacher.</li>
+                            <li>See how many classes you attended in each subject.</li>
+                        </ol>
+                        <figure class="shot shot--narrow">
+                            <img src="{{ url_for('static', filename='img/screens/student-dashboard.webp') }}" width="1200" height="1686" loading="lazy" alt="A student’s Your subjects page: present in 21 of 24 classes overall, with panels for Chemistry, English and Physics showing each join code, attendance count and, for Physics, the last five classes with Present or Absent badges.">
+                            <figcaption>A student’s subjects page. Example data.</figcaption>
+                        </figure>
+                    </div>
                 </div>
             </div>
         </section>

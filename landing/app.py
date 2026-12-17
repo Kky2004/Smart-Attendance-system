@@ -1,6 +1,10 @@
+import mimetypes
 import os
 
 from flask import Flask, render_template
+
+# Windows Python doesn't know .webp, and would serve the screenshots as octet-stream
+mimetypes.add_type("image/webp", ".webp")
 
 app = Flask(__name__)
 
