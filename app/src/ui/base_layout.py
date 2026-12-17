@@ -205,6 +205,10 @@ __ICON_CLASSES__
     font-size: 0.875rem;
 }
 
+.sc-subject__stat {
+    margin-top: 6px !important;
+}
+
 /* Share dialog */
 [data-testid="stCode"] pre {
     border: 1px solid var(--sc-border);

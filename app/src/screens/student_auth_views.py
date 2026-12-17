@@ -33,6 +33,7 @@ _RETAKE = {
 
 def _back_to_roles():
     if st.button("Back", type="tertiary", icon=":material/arrow_back:", key="student_back"):
+        st.query_params.pop("join-code", None)  # otherwise app.py sends a join link straight back here
         st.session_state["login_type"] = None
         st.rerun()
 
@@ -81,13 +82,15 @@ def _new_profile_form(photo, register: Register, on_signed_in: SignedIn):
 
 
 def student_sign_in_view(identify: Identify, register: Register, on_signed_in: SignedIn,
-                         camera=st.camera_input):
+                         camera=st.camera_input, join_code: str | None = None):
     apply_styles()
     header_home()
     _back_to_roles()
     page_intro("Sign in as a student",
                "Take a photo of your face. SnapClass matches it to your profile.")
     render('<p class="sc-muted">Only you in the frame, facing the camera, in good light.</p>')
+    if join_code:
+        notice("success", f"Sign in first. Then you can join the subject with the code {join_code}.")
 
     photo = camera("Your photo", key="student_photo")
 

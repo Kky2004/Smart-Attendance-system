@@ -33,13 +33,14 @@ _NO_VOICES = ("None of the students in {subject} have added a voice sample, so t
 
 
 # ------------------------------------------------------------ header and tabs
-def teacher_header(teacher_name: str, on_sign_out: Callable[[], None]):
+def teacher_header(teacher_name: str, on_sign_out: Callable[[], None], key: str = "teacher_sign_out"):
+    """Top bar: brand, the signed-in person's name and Sign out. Also used for students."""
     with st.container(horizontal=True, vertical_alignment="center",
                       horizontal_alignment="distribute", key="sc_topbar"):
         render(brand_html(), width="content")
         with st.container(horizontal=True, vertical_alignment="center", width="content", gap="small"):
             render(f'<p class="sc-muted">{esc(teacher_name)}</p>', width="content")
-            if st.button("Sign out", type="tertiary", key="teacher_sign_out"):
+            if st.button("Sign out", type="tertiary", key=key):
                 on_sign_out()
                 st.rerun()
 

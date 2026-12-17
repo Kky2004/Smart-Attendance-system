@@ -33,6 +33,7 @@ from src.screens.teacher_auth_views import (  # noqa: E402
 from src.screens.student_auth_views import student_sign_in_view  # noqa: E402
 from src.screens.teacher_subjects_views import subjects_view  # noqa: E402
 from src.screens.teacher_records_views import records_view  # noqa: E402
+from src.screens.student_dashboard_views import join_link_dialog, student_dashboard_view  # noqa: E402
 from src.screens.teacher_attendance_views import (  # noqa: E402
     take_attendance_view, teacher_header, teacher_tabs,
 )
@@ -255,6 +256,60 @@ def preview_teacher_dashboard():
     footer()
 
 
+# ------------------------------------------------------ student dashboard fakes
+FAKE_STUDENT_SUBJECTS = [
+    {"subject_id": 1, "name": "Physics", "subject_code": "PHY11B", "section": "11-B", "attended": 12, "total": 14,
+     "history": [("2026-12-16T09:05:12", True), ("2026-12-14T09:02:48", True), ("2026-12-12T09:01:10", False),
+                 ("2026-12-10T09:04:00", True), ("2026-12-08T09:00:31", True), ("2026-12-06T09:03:22", True)]},
+    {"subject_id": 2, "name": "Chemistry <lab> & theory", "subject_code": "CHM11B", "section": "11-B",
+     "attended": 1, "total": 1, "history": [("2026-12-15T11:40:03", True)]},
+    {"subject_id": 3, "name": "History", "subject_code": "HIS11B", "section": "11-B", "attended": 0, "total": 0,
+     "history": []},
+]
+JOIN_RESULTS = {"Joins": "ok", "Code not found": "not_found", "Already joined": "already", "Saving fails": "fail"}
+
+
+def _join_result():
+    return JOIN_RESULTS[st.session_state.get("_preview_join_result", "Joins")]
+
+
+def fake_lookup(code):
+    import time
+    time.sleep(0.6)
+    result = _join_result()
+    if result == "not_found":
+        return "not_found", None
+    subject = {"subject_id": 50, "name": "Biology <b>12</b>", "subject_code": code}
+    return ("already" if result == "already" else "ok"), subject
+
+
+def fake_join(subject_id):
+    import time
+    time.sleep(0.6)
+    return _join_result() != "fail"
+
+
+def fake_leave(subject_id):
+    import time
+    time.sleep(0.6)
+    return _join_result() != "fail"
+
+
+def open_fake_join_link():
+    st.query_params["join-code"] = "BIO12A"
+
+
+def preview_student_dashboard():
+    apply_styles()
+    state = st.session_state.get("_preview_student_subjects", "Three subjects")
+    subjects = [] if state != "Three subjects" else FAKE_STUDENT_SUBJECTS
+    student_dashboard_view("Bela Fernandes", subjects, state == "Load error",
+                           fake_lookup, fake_join, fake_leave,
+                           on_sign_out=lambda: st.toast("In the real app this signs you out."))
+    if st.query_params.get("join-code"):
+        join_link_dialog(st.query_params["join-code"], fake_lookup, fake_join)
+
+
 def preview_elements():
     apply_styles()
     page_intro("Shared elements", "Badges, the register table and states used on every screen.")
@@ -295,6 +350,7 @@ SCREENS = {
     "Teacher sign in": preview_teacher_auth,
     "Student sign in": preview_student_sign_in,
     "Teacher dashboard": preview_teacher_dashboard,
+    "Student dashboard": preview_student_dashboard,
     "Shared elements": preview_elements,
 }
 
@@ -320,6 +376,13 @@ with st.sidebar:
         st.caption("Take attendance")
         st.selectbox("Class result", list(CLASS_RESULTS), key="_preview_class_result")
         st.button("Add 3 sample photos", on_click=add_sample_photos)
+
+if choice == "Student dashboard":
+    with st.sidebar:
+        st.selectbox("Subjects", ["Three subjects", "None yet", "Load error"], key="_preview_student_subjects")
+        st.selectbox("Join and leave result", list(JOIN_RESULTS), key="_preview_join_result")
+        st.button("Open a join link", on_click=open_fake_join_link,
+                  help="Pretends the student opened a teacher's join link.")
 
 render(
     '<div class="sc-preview-banner" role="note"><p><strong>Preview with fake data. Nothing is saved.</strong> '
