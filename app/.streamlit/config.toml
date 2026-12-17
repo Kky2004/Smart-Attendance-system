@@ -1,0 +1,32 @@
+# SnapClass theme: a modern class register.
+# Colours and fonts match landing/static/css/style.css.
+# Component CSS lives in src/ui/base_layout.py.
+
+[theme]
+base = "light"
+primaryColor = "#2F5D45"
+backgroundColor = "#F3F6F1"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E2A22"
+borderColor = "#D5DED2"
+dataframeBorderColor = "#D5DED2"
+dataframeHeaderBackgroundColor = "#F3F6F1"
+linkColor = "#2F5D45"
+codeBackgroundColor = "#F3F6F1"
+showWidgetBorder = true
+
+# Body: "sans-serif" is Streamlit's bundled Source Sans variable font (v3,
+# the font published as "Source Sans 3"). Loading it by name from Google Fonts
+# fails because Streamlit writes the family unquoted and CSS rejects the "3".
+font = "sans-serif"
+# Heading URL must contain no commas: Streamlit splits this value on commas.
+headingFont = "Bricolage Grotesque:https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..700&display=swap"
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+headingFontSizes = ["2.25rem", "1.625rem", "1.25rem", "1.125rem", "1rem", "0.875rem"]
+baseFontSize = 17
+
+baseRadius = "8px"
+buttonRadius = "6px"
+
+[client]
+toolbarMode = "minimal"
