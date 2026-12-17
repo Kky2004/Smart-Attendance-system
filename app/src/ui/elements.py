@@ -33,8 +33,8 @@ def badge(is_present: bool) -> str:
     return f'<span class="sc-badge sc-badge--absent">{icon("close")}Absent</span>'
 
 
-def render(html: str):
-    st.html(html)
+def render(html: str, width="stretch"):
+    st.html(html, width=width)
 
 
 def page_intro(title: str, text: str | None = None):
@@ -81,3 +81,16 @@ def register_table(columns: list[str], rows: list[list[str]], stack_on_phone: bo
 
 def footer():
     render(f'<div class="sc-footer"><span>SnapClass</span><span>{esc(CREDIT)}</span></div>')
+
+
+def notice(kind: str, text: str):
+    """Inline message by a form. kind: "error" or "success".
+
+    Errors use role="alert" so screen readers announce them.
+    """
+    icon_name = "error" if kind == "error" else "check_circle"
+    role = "alert" if kind == "error" else "status"
+    render(
+        f'<div class="sc-notice sc-notice--{kind}" role="{role}">'
+        f'{icon(icon_name)}<p>{esc(text)}</p></div>'
+    )

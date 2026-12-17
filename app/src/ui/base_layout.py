@@ -83,9 +83,10 @@ summary:focus-visible {
     box-shadow: none !important;
 }
 
-[data-baseweb="input"]:focus-within,
-[data-baseweb="select"] > div:focus-within,
-[data-baseweb="textarea"]:focus-within {
+[data-testid="stTextInputRootElement"]:focus-within,
+[data-testid="stTextAreaRootElement"]:focus-within,
+[data-testid="stNumberInputContainer"]:focus-within,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
     outline: 2px solid var(--sc-primary);
     outline-offset: 1px;
 }
@@ -278,6 +279,62 @@ __ICON_CLASSES__
     margin: 4px 0 0;
 }
 
+/* Notices: errors and confirmations next to a form */
+.sc-notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 4px 0 8px;
+}
+
+.sc-notice .sc-i {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 2px;
+}
+
+.sc-notice p {
+    margin: 0;
+}
+
+.sc-notice--error {
+    color: var(--sc-absent-fg);
+    background: var(--sc-absent-bg);
+}
+
+.sc-notice--success {
+    color: var(--sc-present-fg);
+    background: var(--sc-present-bg);
+}
+
+/* Tertiary buttons read as text links (Back, Create an account) */
+.stButton button[kind="tertiary"] {
+    min-height: 40px;
+    padding: 0 2px;
+    color: var(--sc-primary);
+    font-weight: 600;
+}
+
+.stButton button[kind="tertiary"]:hover {
+    color: var(--sc-primary-hover);
+    text-decoration: underline;
+}
+
+/* Forms: white panel, thin border */
+[data-testid="stForm"] {
+    background: var(--sc-surface);
+    border: 1px solid var(--sc-border);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.sc-switch {
+    color: var(--sc-muted);
+    margin: 0;
+}
+
 /* Footer */
 .sc-footer {
     margin-top: 3rem;
@@ -352,6 +409,24 @@ _PREVIEW_CSS = """
 .stApp header[data-testid="stHeader"] {
     display: block !important;
     background: transparent;
+}
+
+/* Banner on every preview screen so it is never mistaken for the real app */
+.sc-preview-banner {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    border: 1px solid #C9A227;
+    background: #FBF3D5;
+    color: #5C4A0A;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.9375rem;
+}
+
+.sc-preview-banner p {
+    margin: 0;
 }
 </style>
 """
