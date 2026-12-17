@@ -9,8 +9,6 @@ from html import escape
 
 import streamlit as st
 
-# Shown in the app footer. Keep in step with landing/templates/index.html.
-CREDIT = "Built by Khushboo"
 
 def esc(value) -> str:
     """Escape any value for safe use in HTML text or attributes."""
@@ -81,7 +79,7 @@ def register_table(columns: list[str], rows: list[list[str]], stack_on_phone: bo
 
 
 def footer():
-    render(f'<div class="sc-footer"><span>SnapClass</span><span>{esc(CREDIT)}</span></div>')
+    render('<div class="sc-footer"><span>SnapClass</span></div>')
 
 
 def notice(kind: str, text: str):
