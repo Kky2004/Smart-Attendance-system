@@ -30,6 +30,7 @@ from src.screens.home_screen import home_screen  # noqa: E402
 from src.screens.teacher_auth_views import (  # noqa: E402
     teacher_register_view, teacher_sign_in_view,
 )
+from src.screens.student_auth_views import student_sign_in_view  # noqa: E402
 from src.ui.base_layout import apply_styles  # noqa: E402
 from src.ui.elements import (  # noqa: E402
     badge, esc, footer, page_intro, register_table, render, state_box,
@@ -85,6 +86,69 @@ def preview_teacher_auth():
         teacher_sign_in_view(fake_sign_in)
 
 
+# ------------------------------------------------------- student sign-in fakes
+CAMERA_RESULTS = {
+    "Recognised": "matched",
+    "Not recognised (new student)": "unknown",
+    "No face in photo": "no_face",
+    "Two faces in photo": "many_faces",
+    "Matched, but record missing": "missing_record",
+}
+PROFILE_RESULTS = {
+    "Profile is created": None,
+    "Face can't be read": "no_face",
+    "Saving fails": "save_failed",
+}
+
+
+def fake_camera(label, key=None):
+    """Stands in for st.camera_input: returns a blank sample photo when asked."""
+    if not st.session_state.get("_preview_photo_taken"):
+        return st.camera_input(label, key=key)
+    import io
+    from PIL import Image as _Image
+    buf = io.BytesIO()
+    _Image.new("RGB", (64, 48), (220, 225, 218)).save(buf, format="PNG")
+    buf.seek(0)
+    st.caption("Preview: pretending a photo was taken.")
+    return buf
+
+
+def fake_identify(img):
+    import time
+    time.sleep(0.8)
+    outcome = CAMERA_RESULTS[st.session_state.get("_preview_camera_result", "Recognised")]
+    return outcome, ({"student_id": 1, "name": "Bela Fernandes"} if outcome == "matched" else None)
+
+
+def fake_register_student(name, img, audio_bytes):
+    import time
+    time.sleep(1.2)
+    error = PROFILE_RESULTS[st.session_state.get("_preview_profile_result", "Profile is created")]
+    return (None, error) if error else ({"student_id": 99, "name": name}, None)
+
+
+def preview_student_sign_in():
+    signed_in = st.session_state.get("_preview_student")
+    if signed_in:
+        # In the real app a successful sign-in opens the student dashboard here.
+        apply_styles()
+        state_box(f"Signed in as {signed_in['name']}",
+                  "In the real app the student dashboard opens here.")
+        def reset():
+            st.session_state.pop("_preview_student", None)
+            st.session_state["_preview_photo_taken"] = False
+
+        st.button("Start over", key="preview_student_reset", on_click=reset)
+        return
+
+    def remember(student):
+        st.session_state["_preview_student"] = student
+
+    student_sign_in_view(fake_identify, fake_register_student,
+                         on_signed_in=remember, camera=fake_camera)
+
+
 def preview_elements():
     apply_styles()
     page_intro("Shared elements", "Badges, the register table and states used on every screen.")
@@ -123,6 +187,7 @@ def preview_elements():
 SCREENS = {
     "Role choice": home_screen,
     "Teacher sign in": preview_teacher_auth,
+    "Student sign in": preview_student_sign_in,
     "Shared elements": preview_elements,
 }
 
@@ -136,6 +201,10 @@ with st.sidebar:
     if choice == "Teacher sign in":
         st.caption(f"Fake account: {FAKE_TEACHER_USERNAME} / {FAKE_TEACHER_PASSWORD}. "
                    "Accounts you create here also sign in, until you close the tab.")
+    if choice == "Student sign in":
+        st.toggle("Pretend a photo was taken", key="_preview_photo_taken")
+        st.selectbox("Camera result", list(CAMERA_RESULTS), key="_preview_camera_result")
+        st.selectbox("Create profile result", list(PROFILE_RESULTS), key="_preview_profile_result")
 
 render(
     '<div class="sc-preview-banner" role="note"><p><strong>Preview with fake data. Nothing is saved.</strong> '
