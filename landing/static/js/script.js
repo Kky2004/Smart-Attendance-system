@@ -1,38 +1,33 @@
-// Enhanced interactions for SnapClass
-document.addEventListener('DOMContentLoaded', () => {
-    // Scroll Reveal for Feature Cards and Flow Steps
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
+// Roll-call on the landing hero: names are marked one at a time, once.
+// The HTML already holds the finished register, so without JavaScript,
+// or with reduced motion, visitors see the final state straight away.
+(function () {
+    const table = document.querySelector('[data-rollcall]');
+    if (!table) return;
 
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                revealObserver.unobserve(entry.target);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const count = document.querySelector('[data-rollcall-count]');
+    const firstDelay = 700;
+    const step = 650;
+
+    rows.forEach((row) => row.classList.add('is-waiting'));
+    if (count) count.textContent = '0';
+
+    let present = 0;
+    rows.forEach((row, i) => {
+        window.setTimeout(() => {
+            rows.forEach((r) => r.classList.remove('is-current'));
+            row.classList.remove('is-waiting');
+            row.classList.add('is-current');
+            if (row.querySelector('.badge--present')) present += 1;
+            if (count) count.textContent = String(present);
+
+            if (i === rows.length - 1) {
+                window.setTimeout(() => row.classList.remove('is-current'), step);
             }
-        });
-    }, observerOptions);
-
-    // Apply reveal styles to elements
-    const revealElements = document.querySelectorAll('.feature-card, .flow-step');
-    revealElements.forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(40px)';
-        el.style.transition = 'all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)';
-        revealObserver.observe(el);
+        }, firstDelay + i * step);
     });
-
-    // Handle CSS for revealed state
-    const styleTag = document.createElement('style');
-    styleTag.textContent = `
-        .revealed {
-            opacity: 1 !important;
-            transform: translateY(0) !important;
-        }
-    `;
-    document.head.appendChild(styleTag);
-
-    console.log('SnapClass Premium Landing Page Active');
-});
+})();
