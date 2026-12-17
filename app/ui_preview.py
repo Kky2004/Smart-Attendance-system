@@ -31,6 +31,7 @@ from src.screens.teacher_auth_views import (  # noqa: E402
     teacher_register_view, teacher_sign_in_view,
 )
 from src.screens.student_auth_views import student_sign_in_view  # noqa: E402
+from src.screens.teacher_subjects_views import subjects_view  # noqa: E402
 from src.screens.teacher_attendance_views import (  # noqa: E402
     take_attendance_view, teacher_header, teacher_tabs,
 )
@@ -154,9 +155,11 @@ def preview_student_sign_in():
 
 # ------------------------------------------------------ take attendance fakes
 FAKE_SUBJECTS = [
-    {"subject_id": 1, "name": "Physics", "subject_code": "PHY11B", "section": "11-B"},
+    {"subject_id": 1, "name": "Physics", "subject_code": "PHY11B", "section": "11-B",
+     "total_students": 32, "total_classes": 14},
     # Escaping check for subject names.
-    {"subject_id": 2, "name": "Chemistry <lab> & theory", "subject_code": "CHM11B", "section": "11-B"},
+    {"subject_id": 2, "name": "Chemistry <lab> & theory", "subject_code": "CHM11B", "section": "11-B",
+     "total_students": 1, "total_classes": 0},
 ]
 CLASS_RESULTS = {
     "Students found": None,
@@ -210,17 +213,33 @@ def add_sample_photos():
         images.append(img)
 
 
-def preview_take_attendance():
+def _preview_subject_list():
+    subjects = st.session_state.setdefault("_preview_subject_list", [dict(s) for s in FAKE_SUBJECTS])
+    no_subjects = st.session_state.get("_preview_subjects", "Two subjects") == "None yet"
+    return [] if no_subjects else subjects
+
+
+def fake_create_subject(code, name, section):
+    import time
+    time.sleep(0.8)
+    if st.session_state.get("_preview_save_result", "Works") != "Works":
+        return False
+    subjects = st.session_state.setdefault("_preview_subject_list", [dict(s) for s in FAKE_SUBJECTS])
+    subjects.append({"subject_id": 100 + len(subjects), "name": name, "subject_code": code,
+                     "section": section, "total_students": 0, "total_classes": 0})
+    return True
+
+
+def preview_teacher_dashboard():
     apply_styles()
     teacher_header("Ananya Roy", on_sign_out=lambda: st.toast("In the real app this signs you out."))
     tab = teacher_tabs()
-    if tab != "take_attendance":
-        state_box("Not redesigned yet", "Subjects and Records come next. Choose Take attendance.")
-        footer()
-        return
-    no_subjects = st.session_state.get("_preview_subjects", "Two subjects") == "None yet"
-    take_attendance_view([] if no_subjects else FAKE_SUBJECTS,
-                         fake_detect_photos, fake_detect_voice, fake_save)
+    if tab == "take_attendance":
+        take_attendance_view(_preview_subject_list(), fake_detect_photos, fake_detect_voice, fake_save)
+    elif tab == "manage_subjects":
+        subjects_view(_preview_subject_list(), fake_create_subject)
+    else:
+        state_box("Not redesigned yet", "Records comes next.")
     footer()
 
 
@@ -263,7 +282,7 @@ SCREENS = {
     "Role choice": home_screen,
     "Teacher sign in": preview_teacher_auth,
     "Student sign in": preview_student_sign_in,
-    "Teacher: take attendance": preview_take_attendance,
+    "Teacher dashboard": preview_teacher_dashboard,
     "Shared elements": preview_elements,
 }
 
@@ -281,10 +300,12 @@ with st.sidebar:
         st.toggle("Pretend a photo was taken", key="_preview_photo_taken")
         st.selectbox("Camera result", list(CAMERA_RESULTS), key="_preview_camera_result")
         st.selectbox("Create profile result", list(PROFILE_RESULTS), key="_preview_profile_result")
-    if choice == "Teacher: take attendance":
+    if choice == "Teacher dashboard":
         st.selectbox("Subjects", ["Two subjects", "None yet"], key="_preview_subjects")
+        st.selectbox("Saving", ["Works", "Fails"], key="_preview_save_result",
+                     help="Saving attendance and creating a subject.")
+        st.caption("Take attendance")
         st.selectbox("Class result", list(CLASS_RESULTS), key="_preview_class_result")
-        st.selectbox("Saving", ["Works", "Fails"], key="_preview_save_result")
         st.button("Add 3 sample photos", on_click=add_sample_photos)
 
 render(

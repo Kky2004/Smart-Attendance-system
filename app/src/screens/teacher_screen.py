@@ -4,10 +4,7 @@ from src.ui.base_layout import style_background_dashboard, style_base_layout
 
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
-from src.components.subject_card import subject_card
-from src.database.db import check_teacher_exists, create_teacher, teacher_login, get_teacher_subjects, get_attendance_for_teacher, create_attendance
-from src.components.dialog_create_subject import create_subject_dialog
-from src.components.dialog_share_subject import share_subject_dialog
+from src.database.db import check_teacher_exists, create_teacher, teacher_login, get_teacher_subjects, get_attendance_for_teacher, create_attendance, create_subject
 
 from src.pipelines.face_pipeline import predict_attendance
 from src.pipelines.voice_pipeline import process_bulk_audio
@@ -22,6 +19,7 @@ from src.database.config import supabase
 
 from src.screens.teacher_auth_views import teacher_sign_in_view, teacher_register_view
 from src.screens.teacher_attendance_views import take_attendance_view, teacher_header, teacher_tabs
+from src.screens.teacher_subjects_views import subjects_view
 from src.ui.elements import state_box
 def teacher_screen():
 
@@ -167,40 +165,24 @@ def teacher_tab_take_attendance():
     take_attendance_view(subjects, detect_from_photos, detect_from_voice, save_attendance)
 
 
+def create_subject_for_teacher(subject_code, name, section):
+    teacher_id = st.session_state.teacher_data['teacher_id']
+    try:
+        create_subject(subject_code, name, section, teacher_id)
+        return True
+    except Exception:
+        return False
+
+
 def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data['teacher_id']
-    col1, col2 = st.columns(2)
-    with col1:
-        st.header('Manage Subjects', width='stretch')
-
-    with col2:
-        if st.button('Create New Subject', width='stretch'):
-            create_subject_dialog(teacher_id)
-
-
-    # LIST all SUBJECTS
-    subjects = get_teacher_subjects(teacher_id)
-    if subjects:
-        for sub in subjects:
-            stats = [
-                ("🫂", "Students", sub['total_students']),
-                ("🕰️", "Classes", sub['total_classes']),
-            ]
-
-            def share_btn(sub=sub):
-                if st.button(f"Share Code: {sub['name']}", key=f"share_{sub['subject_id']}", icon=":material/share:"):
-                    share_subject_dialog(sub['name'], sub['subject_code'])
-                st.space()
-
-            subject_card(
-                name = sub['name'],
-                code = sub['subject_code'],
-                section = sub['section'],
-                stats=stats,
-                footer_callback=share_btn
-            )
-    else:
-        st.info("NO SUBJECTS FOUND. CREATE ONE ABOVE")
+    try:
+        with st.spinner("Loading your subjects…"):
+            subjects = get_teacher_subjects(teacher_id)
+    except Exception:
+        state_box("Your subjects couldn’t be loaded", "Check your connection, then reload the page.")
+        return
+    subjects_view(subjects, create_subject_for_teacher)
 
 
 def teacher_tab_attendance_records():

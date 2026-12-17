@@ -173,6 +173,69 @@ __ICON_CLASSES__
     object-fit: cover;
 }
 
+/* Subjects list: one white panel per subject */
+[class*="st-key-sc_subject_"] {
+    background: var(--sc-surface);
+}
+
+/* Subjects list */
+.sc-subject p {
+    margin: 0;
+}
+
+.sc-subject__name {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+.sc-subject__meta {
+    color: var(--sc-muted);
+    font-size: 0.9375rem;
+    margin-top: 2px !important;
+}
+
+.sc-code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color: var(--sc-text);
+    background: var(--sc-bg);
+    border: 1px solid var(--sc-border);
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 0.875rem;
+}
+
+/* Share dialog */
+[data-testid="stCode"] pre {
+    border: 1px solid var(--sc-border);
+    background: var(--sc-surface) !important;
+}
+
+.sc-share-subject {
+    font-weight: 700;
+    font-size: 1.0625rem;
+    margin: 0 0 2px;
+}
+
+.sc-label {
+    color: var(--sc-muted);
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.sc-joincode {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin: 0 0 8px;
+    word-break: break-all;
+}
+
+.sc-small {
+    font-size: 0.875rem;
+}
+
 /* Muted helper text */
 .sc-muted {
     color: var(--sc-muted);
